@@ -1,0 +1,30 @@
+'use client';
+
+import Link from 'next/link';
+import { Trophy, CircleUserRound } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
+import { useProfile } from '@/lib/profile';
+
+export default function Header() {
+  const name = useProfile();
+  return (
+    <header className="topbar">
+      <Link href="/" className="logo">
+        <Trophy size={28} strokeWidth={2.5} />
+        <span>Tournament<span>Maker</span></span>
+      </Link>
+      <nav className="topbar-navigation" aria-label="Atalhos">
+        <Link href="/">Início</Link>
+        <Link href="/campeonatos">Campeonatos</Link>
+        <Link href="/resultados">Resultados</Link>
+      </nav>
+      <div className="topbar-actions">
+        <ThemeToggle />
+        <Link className="profile-button" href="/conta" aria-label="Minha conta" title={name || 'Minha conta'}>
+          <CircleUserRound size={24} />
+          <span>{name || 'Minha conta'}</span>
+        </Link>
+      </div>
+    </header>
+  );
+}

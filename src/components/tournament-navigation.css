@@ -1,0 +1,7 @@
+.sidebar-link, .create-button { cursor: pointer; }
+.sidebar-link:focus-visible, .create-button:focus-visible { outline: 2px solid var(--highlight, currentColor); outline-offset: 2px; }
+.create-button[aria-current="page"] { box-shadow: inset 0 0 0 2px currentColor; }
+@media (hover: hover) {
+  .sidebar-link:hover, .create-button:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+.sidebar-link:active, .create-button:active { box-shadow: inset 0 0 0 2px currentColor; }

@@ -1,0 +1,16 @@
+.competition-page.account { max-width: 620px; gap: 18px; }
+.account .page-heading { margin-bottom: 0; flex-wrap: wrap; }
+.account .tm-section { padding: clamp(16px, 4vw, 28px); }
+.auth-form { display: grid; gap: 16px; }
+.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 4px; border-radius: 8px; }
+.auth-switch button { min-height: 40px; border: none; border-radius: 5px; color: var(--muted); background: transparent; font-weight: 700; }
+.auth-switch button[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px #0002; }
+.auth-switch button:hover, .guest-settings summary:hover { color: var(--highlight); }
+.account .text-action { justify-self: start; align-self: flex-start; }
+.auth-form > .text-action { justify-self: end; }
+.password-field > div { position: relative; margin-top: 6px; }
+.account .password-field input#password { padding-right: 48px; font-weight: 600; }
+.reveal-button { position: absolute; display: grid; place-items: center; right: 2px; top: 2px; bottom: 2px; width: 42px; background: transparent; color: var(--muted); border: 0; }
+.reveal-button:hover { color: var(--highlight); }
+.guest-settings summary { cursor: pointer; font-weight: 600; }
+.guest-settings[open] summary { margin-bottom: 14px; }
