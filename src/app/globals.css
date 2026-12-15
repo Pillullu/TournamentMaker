@@ -414,6 +414,27 @@ svg {
   margin-bottom: 20px;
 }
 
+.dashboard-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.home-app-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.home-app-link strong {
+  display: block;
+}
+
+.home-app-link:hover {
+  border-color: var(--highlight);
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);

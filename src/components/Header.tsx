@@ -14,7 +14,7 @@ export default function Header() {
         <span>Tournament<span>Maker</span></span>
       </Link>
       <nav className="topbar-navigation" aria-label="Atalhos">
-        <Link href="/">Início</Link>
+        <Link href="/">Geral</Link>
         <Link href="/campeonatos">Campeonatos</Link>
         <Link href="/resultados">Resultados</Link>
       </nav>

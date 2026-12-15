@@ -10,7 +10,7 @@ import {
 import { formats } from '@/types/tournament';
 import './tournament-navigation.css';
 
-const home = { href: '/', title: 'Visão geral', icon: House };
+const home = { href: '/', title: 'Geral', icon: House };
 const competitions = { href: '/campeonatos', title: 'Campeonatos', icon: Trophy };
 const results = { href: '/resultados', title: 'Resultados', icon: Swords };
 const participations = { href: '/participacoes', title: 'Participações', icon: UsersRound };
@@ -60,7 +60,7 @@ export default function Sidebar() {
       </nav>
 
       <nav className="mobile-nav" aria-label="Menu principal">
-        {link({ ...home, title: 'Início' }, 'mobile-tab')}
+        {link(home, 'mobile-tab')}
         {link({ ...competitions, title: 'Torneios' }, 'mobile-tab')}
         {link({ ...create, title: 'Criar' }, 'mobile-tab mobile-create')}
         {link(results, 'mobile-tab')}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   Trophy, UsersRound, Swords, ArrowRight, GitMerge, ListOrdered, Layers3,
-  ChevronRight, Plus, Target, HardDrive, Cloud, type LucideIcon,
+  ChevronRight, Plus, Target, HardDrive, Cloud, Smartphone, type LucideIcon,
 } from 'lucide-react';
 import { useTournamentCollection } from '@/lib/tournament-store';
 import { useProfile } from '@/lib/profile';
@@ -74,7 +74,7 @@ export default function Home() {
   const results = recentResults(tournaments).slice(0, 3);
   return <main className="dashboard">
     <div className="page-heading">
-      <div><span className="page-caption">Visão geral</span>
+      <div><span className="page-caption">Geral</span>
         <h1>Central de competições</h1>
         <p>{organizer ? 'Olá, ' + organizer + '! ' : ''}Crie, organize e acompanhe seus campeonatos.</p>
       </div>
@@ -119,7 +119,17 @@ export default function Home() {
         </section>
       </div>
       <div className="dashboard-columns">
-        <Ranking tournaments={tournaments} />
+        <div className="dashboard-stack">
+          <Ranking tournaments={tournaments} />
+          <Link href="/configuracoes#instalar-app" className="panel home-app-link app-install">
+            <div className="stat-icon"><Smartphone size={22} aria-hidden="true" /></div>
+            <div>
+              <strong>Gostou do site?</strong>
+              <span className="text-action">Baixe nosso app agora</span>
+            </div>
+            <ChevronRight className="format-arrow" size={18} aria-hidden="true" />
+          </Link>
+        </div>
         <section className="panel">
           <div className="panel-heading"><h2>Formatos de competição</h2></div>
           <div className="format-list">

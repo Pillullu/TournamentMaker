@@ -31,7 +31,7 @@ export default function SettingsPage() {
     <section className="panel tm-section">
       <h2>Aparência</h2><div className="tm-inline"><ThemeToggle labeled /></div>
     </section>
-    <section className="panel tm-section app-install">
+    <section id="instalar-app" className="panel tm-section app-install">
       <h2>Instalar o TournamentMaker</h2>
       <div className="tm-inline">
         <a className="tm-primary" href="https://raw.githubusercontent.com/Pillullu/TournamentMaker/main/android/TournamentMaker.apk">

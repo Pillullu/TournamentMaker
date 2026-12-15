@@ -3,7 +3,8 @@
 }
 
 @media (display-mode: standalone) {
-  .competition-page .app-install {
+  .competition-page .app-install,
+  .home-app-link.app-install {
     display: none;
   }
 }
