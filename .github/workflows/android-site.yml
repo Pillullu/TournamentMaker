@@ -1,0 +1,42 @@
+name: Sincronizar versão web do Android
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'android/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-site
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Registrar a versão do site e conferir o instalador
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch -C main origin/main
+            (cd android && sha256sum --check TournamentMaker.apk.sha256)
+            revision=$(git log -1 --format=%H -- src public supabase package.json package-lock.json next.config.ts tsconfig.json)
+            printf '%s\n' "$revision" > android/site-version.txt
+            git add android/site-version.txt
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Atualiza referência do site no Android [skip ci]"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

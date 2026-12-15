@@ -1,0 +1,4 @@
+-keep public class br.com.pillullu.tournamentmaker.MainActivity { public <init>(); }
+-dontobfuscate
+-dontwarn kotlin.**
+-dontwarn org.jetbrains.annotations.**

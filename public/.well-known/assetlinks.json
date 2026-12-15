@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "br.com.pillullu.tournamentmaker",
+    "sha256_cert_fingerprints": [
+      "39:73:98:AD:E5:40:AF:56:AD:D1:7F:99:FC:72:E1:A6:16:FC:7A:D7:A8:54:E9:BD:77:82:DD:AE:3C:3E:7F:CF"
+    ]
+  }
+}]
