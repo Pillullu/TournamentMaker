@@ -33,7 +33,13 @@ export default function SettingsPage() {
     </section>
     <section className="panel tm-section app-install">
       <h2>Instalar o TournamentMaker</h2>
-      <p><strong>Android:</strong> No Chrome, abra o menu ⋮, toque em <strong>Adicionar à tela inicial</strong> e escolha <strong>Instalar</strong>.</p>
+      <div className="tm-inline">
+        <a className="tm-primary" href="https://raw.githubusercontent.com/Pillullu/TournamentMaker/main/android/TournamentMaker.apk">
+          <Download size={18} aria-hidden="true" /> Baixar APK para Android
+        </a>
+        <a className="text-action" href="https://github.com/Pillullu/TournamentMaker/tree/main/android">Guia de instalação</a>
+      </div>
+      <p><strong>Instalar pelo Chrome no Android</strong> · Abra o menu ⋮, toque em <strong>Adicionar à tela inicial</strong> e escolha <strong>Instalar</strong>.</p>
       <p><strong>iPhone:</strong> No Safari, toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
     </section>
     <section className="panel tm-section">
