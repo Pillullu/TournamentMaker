@@ -802,10 +802,6 @@ svg {
     display: block;
   }
 
-  .sidebar {
-    display: none;
-  }
-
   .dashboard {
     padding: 18px 12px;
   }

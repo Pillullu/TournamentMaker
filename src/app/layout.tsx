@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import AccountProvider from "@/components/AccountProvider";
 import Header from "@/components/Header";
@@ -7,11 +7,16 @@ import Footer from "@/components/Footer";
 import "./globals.css";
 import "./campeonatos/competition.css";
 import "./scoreboard.css";
+import "./mobile.css";
 
 export const metadata: Metadata = {
   title: "TournamentMaker",
   description: "Crie, organize e acompanhe campeonatos.",
+  appleWebApp: { capable: true, title: "TournamentMaker", statusBarStyle: "black" },
+  icons: { apple: "/app-icons/apple-touch-icon.png" },
 };
+
+export const viewport: Viewport = { themeColor: "#171717", viewportFit: "cover" };
 
 export default function RootLayout({
   children,

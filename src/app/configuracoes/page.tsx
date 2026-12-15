@@ -31,6 +31,11 @@ export default function SettingsPage() {
     <section className="panel tm-section">
       <h2>Aparência</h2><div className="tm-inline"><ThemeToggle labeled /></div>
     </section>
+    <section className="panel tm-section app-install">
+      <h2>Instalar o TournamentMaker</h2>
+      <p><strong>Android:</strong> No Chrome, abra o menu ⋮, toque em <strong>Adicionar à tela inicial</strong> e escolha <strong>Instalar</strong>.</p>
+      <p><strong>iPhone:</strong> No Safari, toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
+    </section>
     <section className="panel tm-section">
       <h2>Backup dos campeonatos</h2>
       <p>{synced ? 'O backup inclui os campeonatos vinculados à sua conta.' :
