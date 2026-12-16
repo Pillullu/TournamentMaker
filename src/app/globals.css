@@ -92,7 +92,12 @@ svg {
   white-space: nowrap;
 }
 
-.logo svg,
+.logo svg {
+  color: var(--text);
+  width: 36px;
+  height: auto;
+}
+
 .logo > span > span {
   color: var(--highlight);
 }
@@ -812,7 +817,7 @@ svg {
   }
 
   .logo > svg {
-    width: 22px;
+    width: 28px;
   }
 
   .topbar-actions {
