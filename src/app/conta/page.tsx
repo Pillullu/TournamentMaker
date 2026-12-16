@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { discordIdentity } from '@/lib/social-auth';
 import { CircleCheck, CloudUpload, LogOut, Trophy } from 'lucide-react';
 import DiscordLogo from '@/components/DiscordLogo';
+import DeleteAccount from '@/components/DeleteAccount';
 import { useProfile, saveProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { useAccount } from '@/components/AccountProvider';
@@ -156,6 +157,7 @@ export default function AccountPage() {
       <Profile />
       <DiscordConnection />
       <ImportLocal />
+      <DeleteAccount />
     </> : <>
       {issue ? <p className="panel empty-copy" role="status">{issue}</p> : <AccountForms />}
       <details className="guest-settings" open={!!issue}>

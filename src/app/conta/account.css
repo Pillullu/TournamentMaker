@@ -24,3 +24,7 @@
 .social-tip { text-align: center; text-wrap: pretty; }
 .discord-status { overflow-wrap: anywhere; }
 .discord-status svg { flex: none; color: var(--highlight); }
+
+.delete-account { overflow-wrap: anywhere; }
+.delete-account .danger { color: white; background: #b42329; border-color: transparent; justify-self: start; }
+.delete-account .danger:hover:not(:disabled) { background: #931c22; }
