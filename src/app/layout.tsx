@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "TournamentMaker",
   description: "Crie, organize e acompanhe campeonatos.",
   appleWebApp: { capable: true, title: "TournamentMaker", statusBarStyle: "black" },
-  icons: { apple: "/app-icons/apple-touch-icon.png?v=2" },
+  icons: { apple: "/app-icons/apple-touch-icon.png?v=3" },
 };
 
 export const viewport: Viewport = { themeColor: "#171717", viewportFit: "cover" };
