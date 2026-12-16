@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, ArrowRight, Gamepad2 } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import DiscordLogo from './DiscordLogo';
 import { socialError } from '@/lib/social-auth';
 import { checkDiscordLogin, googleEnabled, supabase } from '@/lib/supabase';
 import { useAccount } from './AccountProvider';
@@ -141,7 +142,7 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
     {!forgot && !reset && <>
       <div className="auth-divider">ou</div>
       <button type="button" disabled={busy} className="tm-secondary discord-button" onClick={() => socialLogin('discord')}>
-        <Gamepad2 size={20} aria-hidden="true" />{signup ? 'Cadastrar com Discord' : 'Entrar com Discord'}
+        <DiscordLogo />{signup ? 'Cadastrar com Discord' : 'Entrar com Discord'}
       </button>
       {googleEnabled && <button type="button" disabled={busy} className="tm-secondary" onClick={() => socialLogin('google')}>Entrar com Google</button>}
       <p className="tm-muted social-tip">Já tem torneios em outra conta? Entre nela primeiro e escolha <strong>Vincular Discord</strong>.</p>

@@ -20,6 +20,7 @@
 .auth-divider::before, .auth-divider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
 .account .discord-button { color: white; background: #505ad8; border-color: transparent; }
 .account .discord-button:hover:not(:disabled) { background: #414bbf; }
+.discord-connection h2 svg { color: #5865f2; }
 .social-tip { text-align: center; text-wrap: pretty; }
 .discord-status { overflow-wrap: anywhere; }
 .discord-status svg { flex: none; color: var(--highlight); }

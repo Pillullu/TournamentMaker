@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { discordIdentity } from '@/lib/social-auth';
-import { CircleCheck, CloudUpload, Gamepad2, LogOut, Trophy } from 'lucide-react';
+import { CircleCheck, CloudUpload, LogOut, Trophy } from 'lucide-react';
+import DiscordLogo from '@/components/DiscordLogo';
 import { useProfile, saveProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { useAccount } from '@/components/AccountProvider';
@@ -83,7 +84,7 @@ function DiscordConnection() {
   }
 
   return <section className="panel tm-section discord-connection">
-    <h2><Gamepad2 size={22} aria-hidden="true" />Discord</h2>
+    <h2><DiscordLogo size={24} />Discord</h2>
     {identity ? <p className="discord-status" role="status">
       <CircleCheck size={18} aria-hidden="true" />
       <span>Discord vinculado{typeof name === 'string' && name.trim() ? ' · ' + name : ''}</span>
