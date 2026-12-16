@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { socialError } from '@/lib/social-auth';
 import { configurationIssue, supabase } from '@/lib/supabase';
 import { createCollection, CollectionContext } from '@/lib/tournament-store';
 
@@ -41,10 +42,14 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
       });
       const url = new URL(window.location.href);
       const originalUrl = url.href;
-      if (url.pathname === '/conta' && (url.hash || url.searchParams.has('code') || url.searchParams.has('error'))) {
+      if (url.pathname === '/conta' && (url.hash || url.searchParams.has('code') || url.searchParams.has('error') || url.searchParams.has('error_code'))) {
         void auth.initialize().then(({ error }) => {
           if (!active || !error || window.location.href !== originalUrl) return;
-          setCallbackError('Não foi possível usar este link. Se ele expirou ou já foi usado, solicite um novo.');
+          const params = new URLSearchParams(url.hash.slice(1));
+          const code = url.searchParams.get('error_code') || params.get('error_code');
+          const reason = url.searchParams.get('error') || params.get('error');
+          setCallbackError(socialError(code ?? undefined) || socialError(reason ?? undefined) ||
+            'Não foi possível usar este link. Se ele expirou ou já foi usado, solicite um novo.');
           for (const param of ['error', 'error_code', 'error_description', 'code']) url.searchParams.delete(param);
           url.hash = '';
           window.history.replaceState(window.history.state, '', url);

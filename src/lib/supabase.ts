@@ -28,3 +28,13 @@ export function supabase() {
   });
   return client;
 }
+
+export async function checkDiscordLogin() {
+  // O SDK redirecionaria para uma página de erro se o provedor estivesse desativado.
+  const response = await fetch(new URL('/auth/v1/settings', projectUrl), {
+    headers: { apikey: publicKey }, cache: 'no-store', signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error('Falha ao consultar o Supabase.');
+  const settings = await response.json();
+  return settings.external?.discord === true;
+}

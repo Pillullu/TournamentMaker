@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { googleEnabled, supabase } from '@/lib/supabase';
+import { Eye, EyeOff, ArrowRight, Gamepad2 } from 'lucide-react';
+import { socialError } from '@/lib/social-auth';
+import { checkDiscordLogin, googleEnabled, supabase } from '@/lib/supabase';
 import { useAccount } from './AccountProvider';
 
 type Mode = 'login' | 'signup' | 'forgot' | 'reset';
@@ -12,6 +13,8 @@ const labels = {
 
 export function authMessage(error: unknown) {
   const code = (error as { code?: string })?.code;
+  const message = socialError(code);
+  if (message) return message;
   switch (code) {
     case 'invalid_credentials': return 'E-mail ou senha incorretos.';
     case 'email_not_confirmed': return 'Confirme seu e-mail antes de entrar.';
@@ -97,12 +100,19 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
     finally { setBusy(false); }
   }
 
-  async function googleLogin() {
+  async function socialLogin(provider: 'discord' | 'google') {
+    if (busy) return;
     setBusy(true);
     setError('');
+    setMessage('');
     try {
+      if (provider === 'discord' && !await checkDiscordLogin()) {
+        setError('O login com Discord ainda não foi ativado no Supabase. Use seu e-mail por enquanto.');
+        setBusy(false);
+        return;
+      }
       const { error } = await supabase().auth.signInWithOAuth({
-        provider: 'google', options: { redirectTo: window.location.origin + '/conta' }
+        provider, options: { redirectTo: window.location.origin + '/conta' }
       });
       if (error) throw error;
     } catch (failure) { setError(authMessage(failure)); setBusy(false); }
@@ -128,7 +138,13 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
       </button>
     </form>
     {forgot && <button className="text-action" disabled={busy} onClick={() => changeMode('login')}>Voltar para o login</button>}
-    {googleEnabled && !forgot && !reset &&
-      <button disabled={busy} className="tm-secondary" onClick={googleLogin}>Entrar com Google</button>}
+    {!forgot && !reset && <>
+      <div className="auth-divider">ou</div>
+      <button type="button" disabled={busy} className="tm-secondary discord-button" onClick={() => socialLogin('discord')}>
+        <Gamepad2 size={20} aria-hidden="true" />{signup ? 'Cadastrar com Discord' : 'Entrar com Discord'}
+      </button>
+      {googleEnabled && <button type="button" disabled={busy} className="tm-secondary" onClick={() => socialLogin('google')}>Entrar com Google</button>}
+      <p className="tm-muted social-tip">Já tem torneios em outra conta? Entre nela primeiro e escolha <strong>Vincular Discord</strong>.</p>
+    </>}
   </section>;
 }

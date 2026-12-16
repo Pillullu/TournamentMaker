@@ -76,6 +76,19 @@ Abra o endereço **Local** mostrado no terminal. Para voltar aos dados antigos d
 | Login funciona, mas a tabela aparece como ausente | Execute o SQL no mesmo projeto da URL do arquivo de configuração. Confira se a Data API está habilitada para o esquema public. |
 | Erro ao gravar depois de outra aba editar | Confira o placar atualizado antes de repetir a operação. |
 
+## Login e vínculo com Discord
+
+O Discord usa o mesmo Supabase do login por e-mail. Não execute SQL adicional. Se o projeto já funciona, mantenha a URL e a chave pública de seu arquivo `.env.local`.
+
+1. Abra **Authentication → Sign In / Providers → Discord** no Supabase e copie a **Callback URL**. O formato é `https://SEU-PROJETO.supabase.co/auth/v1/callback`.
+2. No [Discord Developer Portal](https://discord.com/developers/applications), crie ou abra o aplicativo TournamentMaker. Em **OAuth2 → Redirects → Add Redirect**, cole a URL do passo 1 e salve. Não é necessário criar um bot ou convidá-lo para um servidor.
+3. Em **OAuth2**, copie o **Client ID** e o **Client Secret** para o provedor Discord no Supabase, ative e salve. Guarde o segredo apenas no provedor. Nunca cole o segredo no código, em variáveis públicas ou em prints.
+4. Em **Authentication → Sign In / Providers**, ative **Allow manual linking** e salve. Essa opção permite vincular o Discord ao perfil que já está conectado, mesmo se os e-mails forem diferentes.
+5. Em **Authentication → URL Configuration → Redirect URLs**, adicione separadamente os endereços usados pelo site, incluindo `http://localhost:3000/conta`, `http://localhost:3001/conta` se necessário e `https://tournament-maker-br.vercel.app/conta` quando publicado nesse domínio. A URL do Discord no passo 2 continua sendo a do Supabase.
+6. Abra **Minha conta**. Se já tiver torneios, entre pela forma habitual, clique em **Vincular Discord** e autorize. Confira **Discord vinculado**, saia e use **Entrar com Discord**. Os mesmos campeonatos devem aparecer. Um login direto com outro e-mail sem vínculo anterior pode criar uma conta separada. O vínculo não funde duas contas que já existem.
+
+Se a autorização for cancelada, tente novamente. Se o Discord já estiver associado a outro perfil, entre nesse perfil para conferir os dados. Não apague nenhuma conta para resolver o conflito.
+
 ## 6. Google opcional
 
 O cadastro por e-mail já funciona com os passos anteriores. Para habilitar o botão **Entrar com Google**, siga o [guia do provedor Google](https://supabase.com/docs/guides/auth/social-login/auth-google).

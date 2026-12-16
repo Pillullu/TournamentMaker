@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { CloudUpload, LogOut, Trophy } from 'lucide-react';
+import { discordIdentity } from '@/lib/social-auth';
+import { CircleCheck, CloudUpload, Gamepad2, LogOut, Trophy } from 'lucide-react';
 import { useProfile, saveProfile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase';
 import { useAccount } from '@/components/AccountProvider';
@@ -55,6 +56,44 @@ function ImportLocal() {
       </button>
     </>}
     {message && <p role="status">{message}</p>}
+  </section>;
+}
+
+function DiscordConnection() {
+  const { user } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (!user) return null;
+  const identity = discordIdentity(user);
+  const name = identity?.identity_data?.preferred_username ?? identity?.identity_data?.full_name;
+
+  async function link() {
+    if (busy || identity) return;
+    setBusy(true);
+    setError('');
+    try {
+      const { error } = await supabase().auth.linkIdentity({
+        provider: 'discord', options: { redirectTo: window.location.origin + '/conta' }
+      });
+      if (error) throw error;
+    } catch (failure) {
+      setError(authMessage(failure));
+      setBusy(false);
+    }
+  }
+
+  return <section className="panel tm-section discord-connection">
+    <h2><Gamepad2 size={22} aria-hidden="true" />Discord</h2>
+    {identity ? <p className="discord-status" role="status">
+      <CircleCheck size={18} aria-hidden="true" />
+      <span>Discord vinculado{typeof name === 'string' && name.trim() ? ' · ' + name : ''}</span>
+    </p> : <>
+      <p className="tm-muted">Use o Discord para entrar nesta conta e acessar os mesmos campeonatos, mesmo que os e-mails sejam diferentes.</p>
+      <button type="button" className="tm-secondary discord-button" disabled={busy} onClick={link}>
+        {busy ? 'Abrindo Discord…' : 'Vincular Discord'}
+      </button>
+      {error && <p role="alert" className="tm-error">{error}</p>}
+    </>}
   </section>;
 }
 
@@ -114,6 +153,7 @@ export default function AccountPage() {
     {callbackError && <p className="tm-error" role="alert">{callbackError}</p>}
     {recovery && user ? <AccountForms reset /> : user ? <>
       <Profile />
+      <DiscordConnection />
       <ImportLocal />
     </> : <>
       {issue ? <p className="panel empty-copy" role="status">{issue}</p> : <AccountForms />}
