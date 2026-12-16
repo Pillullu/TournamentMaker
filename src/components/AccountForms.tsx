@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight, LockKeyhole, Mail, UserRound, LogIn, UserPlus, ArrowLeft } from 'lucide-react';
 import DiscordLogo from './DiscordLogo';
 import { socialError } from '@/lib/social-auth';
 import { checkDiscordLogin, googleEnabled, supabase } from '@/lib/supabase';
@@ -31,16 +31,27 @@ export function authMessage(error: unknown) {
   }
 }
 
-function PasswordField({ mode }: { mode: Mode }) {
+function PasswordField({ mode, confirm = false, onRecover }: {
+  mode: Mode;
+  confirm?: boolean;
+  onRecover?: () => void;
+}) {
   const [visible, setVisible] = useState(false);
   const login = mode === 'login';
-  return <div className="password-field">
-    <label htmlFor="password">{mode === 'reset' ? 'Nova senha' : 'Senha'}</label>
-    <div>
-      <input type={visible ? 'text' : 'password'} name="password" id="password" required
+  const id = confirm ? 'confirm' : 'password';
+  const label = confirm ? 'Confirmar senha' : mode === 'reset' ? 'Nova senha' : 'Senha';
+  return <div className="auth-field">
+    <div className="field-heading">
+      <label htmlFor={id}>{label}</label>
+      {login && <button type="button" className="auth-link" onClick={onRecover}>Esqueci minha senha</button>}
+    </div>
+    <div className="input-wrap password-input">
+      <LockKeyhole size={18} aria-hidden="true" />
+      <input type={visible ? 'text' : 'password'} name={id} id={id} required
         minLength={login ? 1 : 8} autoComplete={login ? 'current-password' : 'new-password'}
-        placeholder={login ? 'Sua senha' : 'Pelo menos 8 caracteres'} />
-      <button type="button" className="reveal-button" aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
+        placeholder={confirm ? 'Repita a senha' : login ? 'Sua senha' : 'Mín. de 8 caracteres'} />
+      <button type="button" className="icon-action reveal-button"
+        aria-label={(visible ? 'Ocultar ' : 'Mostrar ') + (confirm ? 'confirmação de senha' : 'senha')}
         onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
     </div>
   </div>;
@@ -119,33 +130,51 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
     } catch (failure) { setError(authMessage(failure)); setBusy(false); }
   }
 
-  return <section className="panel tm-section auth-panel">
+  return <section className="account-card auth-panel">
     {forgot || reset
       ? <h2>{reset ? 'Escolha uma nova senha' : 'Recuperar senha'}</h2>
-      : <div className="auth-switch">
-        <button type="button" aria-pressed={!signup} disabled={busy} onClick={() => changeMode('login')}>Entrar</button>
-        <button type="button" aria-pressed={signup} disabled={busy} onClick={() => changeMode('signup')}>Cadastrar</button>
+      : <div className="auth-switch" role="group" aria-label="Acesso à conta">
+        <button type="button" aria-pressed={!signup} disabled={busy} onClick={() => changeMode('login')}>
+          <LogIn size={18} aria-hidden="true" />Entrar
+        </button>
+        <button type="button" aria-pressed={signup} disabled={busy} onClick={() => changeMode('signup')}>
+          <UserPlus size={18} aria-hidden="true" />Cadastrar
+        </button>
       </div>}
     <form key={mode} className="auth-form" onSubmit={submit}>
-      {signup && <label>Nome de exibição<input required name="name" maxLength={48} autoComplete="nickname" /></label>}
-      {!reset && <label>E-mail<input required name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" /></label>}
-      {!forgot && <PasswordField mode={mode} />}
-      {(signup || reset) && <label>Confirmar senha<input required name="confirm" type="password" autoComplete="new-password" minLength={8} /></label>}
-      {mode === 'login' && <button type="button" className="text-action" onClick={() => changeMode('forgot')} disabled={busy}>Esqueci minha senha</button>}
+      <fieldset className="auth-form" disabled={busy}>
+        {forgot && <p className="tm-muted">Informe o e-mail da sua conta para receber o link de recuperação.</p>}
+        {signup && <label>Nome de usuário
+          <span className="input-wrap">
+            <UserRound size={18} aria-hidden="true" />
+            <input required name="name" maxLength={48} autoComplete="nickname" placeholder="Seu nome ou apelido" />
+          </span>
+        </label>}
+        {!reset && <label>E-mail
+          <span className="input-wrap">
+            <Mail size={18} aria-hidden="true" />
+            <input required name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" />
+          </span>
+        </label>}
+        {!forgot && <PasswordField mode={mode} onRecover={() => changeMode('forgot')} />}
+        {(signup || reset) && <PasswordField mode={mode} confirm />}
+      </fieldset>
       {error && <p role="alert" className="tm-error">{error}</p>}
       {message && <p role="status">{message}</p>}
       <button type="submit" className="tm-primary" disabled={busy}>
-        {busy ? 'Aguarde…' : labels[mode]} <ArrowRight size={18}/>
+        {busy ? 'Aguarde…' : labels[mode]} <ArrowRight size={18} aria-hidden="true" />
       </button>
     </form>
-    {forgot && <button className="text-action" disabled={busy} onClick={() => changeMode('login')}>Voltar para o login</button>}
+    {forgot && <button className="auth-link" disabled={busy} onClick={() => changeMode('login')}>
+      <ArrowLeft size={16} aria-hidden="true" />Voltar para o login
+    </button>}
     {!forgot && !reset && <>
       <div className="auth-divider">ou</div>
       <button type="button" disabled={busy} className="tm-secondary discord-button" onClick={() => socialLogin('discord')}>
         <DiscordLogo />{signup ? 'Cadastrar com Discord' : 'Entrar com Discord'}
       </button>
       {googleEnabled && <button type="button" disabled={busy} className="tm-secondary" onClick={() => socialLogin('google')}>Entrar com Google</button>}
-      <p className="tm-muted social-tip">Já tem torneios em outra conta? Entre nela primeiro e escolha <strong>Vincular Discord</strong>.</p>
+      {signup && <p className="tm-muted social-tip">Já tem uma conta? Entre nela e escolha <strong>Vincular Discord</strong> para manter seus campeonatos.</p>}
     </>}
   </section>;
 }

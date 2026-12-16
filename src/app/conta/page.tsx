@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { discordIdentity } from '@/lib/social-auth';
-import { CircleCheck, CloudUpload, LogOut, Trophy } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleCheck, CloudUpload, LogOut, Mail, Pencil, Trophy, UserRound, X } from 'lucide-react';
 import DiscordLogo from '@/components/DiscordLogo';
 import DeleteAccount from '@/components/DeleteAccount';
 import { useProfile, saveProfile } from '@/lib/profile';
@@ -42,23 +42,24 @@ function ImportLocal() {
     } finally { setBusy(false); }
   }
 
-  if (error) return <p role="alert">{error}</p>;
-  if (loading || (!available.length && !message)) return null;
-  return <section className="panel tm-section">
-    <h2>Importar deste navegador</h2>
-    {!!available.length && <>
-      <p className="tm-muted">Escolha os torneios do modo visitante para copiar. A cópia local continua independente.</p>
-      {available.map(t => <label className="tm-check" key={t.id}>
-        <input type="checkbox" disabled={busy} checked={selected.includes(t.id)}
-          onChange={e => setSelected(e.target.checked ? [...selected, t.id] : selected.filter(id => id !== t.id))} />
-        {t.name} · {t.category}
-      </label>)}
-      <button type="button" className="tm-secondary" disabled={busy || !selected.length} onClick={copy}>
-        <CloudUpload size={18}/>{busy ? 'Copiando…' : 'Copiar selecionados'}
-      </button>
-    </>}
-    {message && <p role="status">{message}</p>}
-  </section>;
+  if (error || loading || (!available.length && !message)) return null;
+  return <details className="account-extra">
+    <summary><CloudUpload size={18} />Importar deste navegador<ChevronRight size={16}/></summary>
+    <div className="account-stack">
+      {!!available.length && <>
+        <p className="tm-muted">Escolha os torneios do modo visitante para copiar. A cópia local continua independente.</p>
+        {available.map(t => <label className="tm-check" key={t.id}>
+          <input type="checkbox" disabled={busy} checked={selected.includes(t.id)}
+            onChange={e => setSelected(e.target.checked ? [...selected, t.id] : selected.filter(id => id !== t.id))} />
+          {t.name} · {t.category}
+        </label>)}
+        <button type="button" className="tm-secondary" disabled={busy || !selected.length} onClick={copy}>
+          <CloudUpload size={18}/>{busy ? 'Copiando…' : 'Copiar selecionados'}
+        </button>
+      </>}
+      {message && <p role="status">{message}</p>}
+    </div>
+  </details>;
 }
 
 function DiscordConnection() {
@@ -84,87 +85,141 @@ function DiscordConnection() {
     }
   }
 
-  return <section className="panel tm-section discord-connection">
-    <h2><DiscordLogo size={24} />Discord</h2>
-    {identity ? <p className="discord-status" role="status">
-      <CircleCheck size={18} aria-hidden="true" />
-      <span>Discord vinculado{typeof name === 'string' && name.trim() ? ' · ' + name : ''}</span>
-    </p> : <>
-      <p className="tm-muted">Use o Discord para entrar nesta conta e acessar os mesmos campeonatos, mesmo que os e-mails sejam diferentes.</p>
-      <button type="button" className="tm-secondary discord-button" disabled={busy} onClick={link}>
-        {busy ? 'Abrindo Discord…' : 'Vincular Discord'}
-      </button>
-      {error && <p role="alert" className="tm-error">{error}</p>}
-    </>}
-  </section>;
+  const handle = typeof name === 'string' ? name.trim() : '';
+  if (identity) return <p className="discord-status" role="status">
+    <DiscordLogo size={22} />
+    <span>Discord vinculado{handle && ' · ' + handle}</span>
+    <CircleCheck size={18} aria-hidden="true" />
+  </p>;
+
+  return <>
+    <button type="button" className="tm-secondary discord-button" disabled={busy} onClick={link}>
+      <DiscordLogo />{busy ? 'Abrindo Discord…' : 'Vincular Discord'}
+    </button>
+    {error && <p role="alert" className="tm-error">{error}</p>}
+  </>;
 }
 
-function Profile() {
+function NameEditor({ close }: { close: () => void }) {
   const { user } = useAccount();
   const profile = useProfile();
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const field = event.currentTarget.elements.namedItem('name') as HTMLInputElement;
-    const name = field.value.trim();
-    field.value = name;
-    if (user && !name) return setMessage('Preencha o nome de exibição.');
+    if (busy) return;
+    const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
+    if (user && !name) return setError('Preencha o nome de exibição.');
     setBusy(true);
     try {
       if (user) {
         const { error } = await supabase().auth.updateUser({ data: { display_name: name } });
         if (error) throw error;
       } else saveProfile(name);
-      setMessage(name ? 'Nome salvo.' : 'Nome removido.');
-    } catch (error) { setMessage(user ? authMessage(error) : 'Falha ao salvar no navegador.'); }
-    finally { setBusy(false); }
+      close();
+    } catch (failure) {
+      setError(user ? authMessage(failure) : 'Falha ao salvar no navegador.');
+      setBusy(false);
+    }
   }
+  return <form className="name-editor" onSubmit={submit}
+    onKeyDown={e => { if (!busy && e.key === 'Escape') close(); }}>
+    <label htmlFor="profile-name">Nome de exibição</label>
+    <div className="name-controls">
+      <input id="profile-name" autoFocus name="name" defaultValue={profile} maxLength={48} required={!!user}
+        autoComplete="nickname" placeholder="Seu nome ou apelido" disabled={busy} />
+      <button type="submit" className="icon-action save-name" title="Salvar perfil" aria-label="Salvar perfil" disabled={busy}><Check size={18}/></button>
+      <button type="button" className="icon-action" title="Cancelar" aria-label="Cancelar" disabled={busy} onClick={close}><X size={18}/></button>
+    </div>
+    {error && <p role="alert" className="tm-error">{error}</p>}
+  </form>;
+}
+
+function AccountCard() {
+  const { user } = useAccount();
+  const profile = useProfile();
+  const { tournaments, loading, error } = useTournamentCollection();
+  const [editing, setEditing] = useState(false);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!user) return null;
+
   async function signOut() {
     setBusy(true);
     try {
       const { error } = await supabase().auth.signOut({ scope: 'local' });
       if (error) throw error;
-    } catch (e) { setMessage(authMessage(e)); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setMessage(authMessage(e));
+      setBusy(false);
+    }
   }
-  return <form onSubmit={submit} className="panel tm-section">
-    <h2>{user ? 'Perfil do organizador' : 'Perfil de visitante'}</h2>
-    <p className="tm-muted">{user ? user.email : 'Este perfil e seus campeonatos ficam neste navegador.'}</p>
-    <label>Nome de exibição
-      <input key={profile} name="name" defaultValue={profile} maxLength={48} required={!!user}
-        placeholder="Seu nome ou apelido" onChange={() => setMessage('')} />
-    </label>
-    <div className="tm-inline">
-      <button className="tm-primary" disabled={busy} type="submit">Salvar perfil</button>
-      {user && <button type="button" disabled={busy} className="tm-secondary" onClick={signOut}><LogOut size={17} />Sair</button>}
+
+  return <section className="account-card organizer-card">
+    <h2>Minha conta</h2>
+    <div className="profile-info">
+      <div className="profile-row">
+        <UserRound aria-hidden="true" />
+        {editing ? <NameEditor close={() => setEditing(false)} /> : <>
+          <div><span>Nome de usuário</span><strong>{profile}</strong></div>
+          <button type="button" className="icon-action" aria-label="Editar nome" title="Editar nome" onClick={() => setEditing(true)}>
+            <Pencil size={17} />
+          </button>
+        </>}
+      </div>
+      <div className="profile-row">
+        <Mail aria-hidden="true" />
+        <div><span>E-mail</span><strong>{user.email || 'Não informado'}</strong></div>
+      </div>
+      <Link href="/campeonatos" className="profile-row profile-count" title="Ver meus campeonatos">
+        <Trophy aria-hidden="true" />
+        <div><span>Campeonatos criados</span>
+          <strong aria-live="polite">{loading ? 'Carregando…' : error ? 'Indisponível' : tournaments.length}</strong>
+        </div>
+        <ChevronRight size={19} aria-hidden="true" />
+      </Link>
+      {error && <p role="alert" className="tm-error">{error}</p>}
     </div>
-    {message && <p role="status">{message}</p>}
-  </form>;
+    <DiscordConnection />
+    <div className="account-actions">
+      <button type="button" className="tm-primary" disabled={busy} onClick={signOut}>
+        <LogOut size={17} aria-hidden="true" />{busy ? 'Saindo…' : 'Sair'}
+      </button>
+      <DeleteAccount />
+    </div>
+    {message && <p role="alert" className="tm-error">{message}</p>}
+  </section>;
+}
+
+function GuestAccess() {
+  const [editing, setEditing] = useState(false);
+  return <div className="guest-access">
+    <div className="guest-links">
+      <Link href="/campeonatos">Continuar como visitante <ArrowRight size={16} /></Link>
+      <button type="button" className="icon-action" aria-label="Editar perfil de visitante"
+        title="Editar perfil de visitante" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+        <Pencil size={15} />
+      </button>
+    </div>
+    {editing && <div className="account-card account-stack">
+      <p className="tm-muted">Seu perfil de visitante e seus campeonatos ficam neste navegador.</p>
+      <NameEditor close={() => setEditing(false)} />
+    </div>}
+  </div>;
 }
 
 export default function AccountPage() {
   const { user, issue, recovery, callbackError } = useAccount();
   return <main className="dashboard competition-page account">
-    <div className="page-heading">
-      <div><h1>Minha conta</h1>
-        {!issue && <p>{user ? 'Seus campeonatos ficam vinculados a esta conta.' : 'Entre para acessar seus campeonatos em outros dispositivos.'}</p>}
-      </div>
-      {user && <Link className="tm-secondary" href="/campeonatos"><Trophy size={18} />Meus campeonatos</Link>}
-    </div>
+    <h1>{user && !recovery ? 'Perfil do organizador' : 'Minha conta'}</h1>
     {callbackError && <p className="tm-error" role="alert">{callbackError}</p>}
     {recovery && user ? <AccountForms reset /> : user ? <>
-      <Profile />
-      <DiscordConnection />
+      <AccountCard />
       <ImportLocal />
-      <DeleteAccount />
     </> : <>
-      {issue ? <p className="panel empty-copy" role="status">{issue}</p> : <AccountForms />}
-      <details className="guest-settings" open={!!issue}>
-        <summary>Usar um perfil de visitante</summary>
-        <Profile />
-      </details>
-      <Link className="text-action" href="/campeonatos">Continuar como visitante <span aria-hidden="true">→</span></Link>
+      {issue ? <p className="account-card" role="status">{issue}</p> : <AccountForms />}
+      <GuestAccess />
     </>}
   </main>;
 }

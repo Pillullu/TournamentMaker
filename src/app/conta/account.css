@@ -1,30 +1,189 @@
-.competition-page.account { max-width: 620px; gap: 18px; }
-.account .page-heading { margin-bottom: 0; flex-wrap: wrap; }
-.account .tm-section { padding: clamp(16px, 4vw, 28px); }
-.auth-form { display: grid; gap: 16px; }
-.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 4px; border-radius: 8px; }
-.auth-switch button { min-height: 40px; border: none; border-radius: 5px; color: var(--muted); background: transparent; font-weight: 700; }
-.auth-switch button[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px #0002; }
-.auth-switch button:hover, .guest-settings summary:hover { color: var(--highlight); }
-.account .text-action { justify-self: start; align-self: flex-start; }
-.auth-form > .text-action { justify-self: end; }
-.password-field > div { position: relative; margin-top: 6px; }
-.account .password-field input#password { padding-right: 48px; font-weight: 600; }
-.reveal-button { position: absolute; display: grid; place-items: center; right: 2px; top: 2px; bottom: 2px; width: 42px; background: transparent; color: var(--muted); border: 0; }
-.reveal-button:hover { color: var(--highlight); }
-.guest-settings summary { cursor: pointer; font-weight: 600; }
-.guest-settings[open] summary { margin-bottom: 14px; }
+.dashboard.account {
+  --card: #fff;
+  --field: #f7f7f8;
+  --line: #e3e3e6;
+  --action: #ff711f;
+  --discord: #505adb;
+  --gap: clamp(20px, 2.4vw, 32px);
+  gap: 20px;
+  align-items: center;
+  padding: clamp(28px, 5vh, 54px) 16px 32px;
+  overflow-wrap: anywhere;
+}
 
-.auth-divider, .discord-connection h2, .discord-status { display: flex; align-items: center; gap: 10px; }
-.auth-divider { color: var(--muted); font-size: .8125rem; }
-.auth-divider::before, .auth-divider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
-.account .discord-button { color: white; background: #505ad8; border-color: transparent; }
-.account .discord-button:hover:not(:disabled) { background: #414bbf; }
-.discord-connection h2 svg { color: #5865f2; }
-.social-tip { text-align: center; text-wrap: pretty; }
-.discord-status { overflow-wrap: anywhere; }
-.discord-status svg { flex: none; color: var(--highlight); }
+[data-theme="dark"] .dashboard.account {
+  --card: var(--surface);
+  --field: #1c1c1d;
+  --line: #404041;
+}
+.account h1, .account h2 {
+  text-align: center;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.account h1 { font-size: clamp(1.75rem, 3vw, 2.3rem); margin-bottom: 4px; }
+.account h2 { font-size: 1.5rem; }
+.account-card, .account-extra, .guest-access { width: min(100%, 480px); }
+.account-card, .account-extra[open] {
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 18px;
+  padding: var(--gap);
+  box-shadow: 0 12px 36px #0000000a, 0 2px 5px #00000006;
+}
+.account-card:not(dialog), .auth-form, .account-stack, .guest-access {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.account :is(.tm-secondary, .tm-primary) {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: .95rem;
+  padding: 10px 12px;
+  line-height: 1.25;
+}
+.account .tm-primary { background: var(--action); border-color: transparent; }
+.account .discord-button { background: var(--discord); border-color: transparent; color: white; }
+.account .danger { background: #a31a23; border-color: transparent; color: white; }
+.account button, .account a { transition: color .15s, background .15s, filter .15s; }
+.account :is(.tm-primary, .tm-secondary):hover:not(:disabled) { filter: brightness(1.09); box-shadow: none; }
+.account .icon-action {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+}
+.account .icon-action:hover { background: var(--field); color: var(--highlight); }
+.account .save-name { background: var(--action); color: #171717; }
+.account .save-name:hover { background: var(--brand); color: #171717; }
 
-.delete-account { overflow-wrap: anywhere; }
-.delete-account .danger { color: white; background: #b42329; border-color: transparent; justify-self: start; }
-.delete-account .danger:hover:not(:disabled) { background: #931c22; }
+/* Acesso */
+.auth-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+  margin: -10px 0 5px;
+}
+.auth-switch button, .auth-link, .guest-links, .guest-links a, .discord-status, .account-extra summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.auth-switch button { position: relative; font-size: 1rem; min-height: 49px; padding-bottom: 11px; }
+.auth-switch button[aria-pressed=true], .auth-switch button:hover, .auth-link { color: var(--highlight); }
+.auth-switch button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  background: var(--brand);
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+.auth-form { border: 0; min-width: 0; padding: 0; }
+.auth-form label, .auth-field, .name-editor { display: grid; gap: 7px; min-width: 0; font-weight: 600; }
+.field-heading, .name-controls { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.field-heading { flex-wrap: wrap; }
+.auth-link { font-size: .81rem; }
+.auth-link:hover, .guest-links a:hover, .account-extra summary:hover { color: var(--highlight); text-decoration: underline; text-underline-offset: 3px; }
+.dashboard.account input:not([type=checkbox]) {
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  font: 400 .96rem/1.35 Arial, sans-serif;
+  min-height: 46px;
+}
+.account input::placeholder { color: var(--muted); opacity: .8; }
+.dashboard.account input:not([type=checkbox]):focus {
+  outline: none;
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 15%, transparent);
+}
+.input-wrap { position: relative; display: block; }
+.input-wrap > svg, .reveal-button { position: absolute; top: 50%; transform: translateY(-50%); }
+.input-wrap > svg { left: 14px; pointer-events: none; color: var(--muted); }
+.input-wrap:focus-within > svg { color: var(--highlight); }
+.account .input-wrap input:not([type=checkbox]) { padding-left: 42px; }
+.account .password-input input:not([type=checkbox]) { padding-right: 46px; }
+.reveal-button { right: 5px; }
+.auth-divider { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: .82rem; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+.social-tip { font-size: .81rem; text-align: center; text-wrap: pretty; }
+.guest-links { gap: 4px; }
+.guest-links a { min-height: 40px; }
+.guest-access { margin-top: -5px; gap: 10px; }
+
+/* Perfil */
+.account .organizer-card { width: min(100%, 508px); gap: 22px; }
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 82px;
+  padding: 13px 0;
+}
+.profile-row + .profile-row { border-top: 1px solid var(--line); }
+.profile-row > svg:first-child {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 11px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 11%, transparent);
+  color: var(--highlight);
+}
+.profile-row > div, .name-editor { flex: 1; min-width: 0; }
+.profile-row span, .name-editor label { color: var(--muted); font-size: .84rem; font-weight: 500; }
+.profile-row strong { display: block; font-size: 1.12rem; line-height: 1.3; margin-top: 2px; }
+.profile-count strong { font-variant-numeric: tabular-nums; }
+.profile-count > svg:last-child { margin-inline: 9px 10px; color: var(--muted); }
+.profile-count:hover strong, .profile-count:hover > svg:last-child { color: var(--highlight); }
+.name-controls button { flex: none; }
+.organizer-card .discord-button, .discord-status { width: min(100%, 310px); justify-self: center; }
+.discord-status {
+  border-radius: 10px;
+  min-height: 46px;
+  background: color-mix(in srgb, #5865f2 12%, transparent);
+  color: var(--text);
+  padding: 10px 12px;
+  text-align: center;
+}
+.discord-status svg { color: #4957d8; }
+[data-theme="dark"] .discord-status svg { color: #a6adff; }
+.account-actions { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px; }
+.account-actions > button { min-width: 38%; }
+.delete-account { margin: auto; width: min(450px, 92vw); max-height: 90dvh; }
+.delete-account::backdrop { background: #0009; backdrop-filter: blur(3px); }
+.delete-account .tm-inline { justify-content: space-between; }
+.account-extra summary { cursor: pointer; list-style: none; min-height: 42px; }
+.account-extra summary::-webkit-details-marker { display: none; }
+.account-extra[open] summary svg:last-child { transform: rotate(90deg); }
+.account-extra .account-stack { margin-top: 14px; gap: 8px; }
+
+@media (max-width: 540px) {
+  .dashboard.account { --gap: 19px; gap: 16px; padding: 24px 12px; }
+  .account h2 { font-size: 1.32rem; }
+  .account .organizer-card { gap: 16px; }
+  .account .input-wrap input:not([type=checkbox]) { font-size: 1rem; }
+  .profile-row { gap: 11px; min-height: 74px; }
+  .profile-row strong { font-size: 1rem; }
+  .profile-row > svg:first-child { padding: 9px; }
+  .profile-row:has(form) > svg { display: none; }
+  .account-actions { padding-top: 16px; gap: 9px; }
+  .account-actions > button { flex: 1 0 auto; padding: 9px; font-size: .88rem; gap: 6px; }
+  .delete-account .tm-inline > button { flex: 1 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account button, .account a { transition: none; }
+}
