@@ -11,6 +11,7 @@ import { useProfile } from '@/lib/profile';
 import { recentResults, summary } from '@/lib/summary';
 import { formatNames, formats, statuses, type Tournament } from '@/types/tournament';
 import { ResultLink } from '@/components/Scoreboard';
+import BrandMark from '@/components/BrandMark';
 import Standings from '@/components/Standings';
 
 const icons = { knockout: GitMerge, league: ListOrdered, groups: Layers3 };
@@ -89,7 +90,7 @@ export default function Home() {
           <Plus size={19} />Criar campeonato<ArrowRight size={18} />
         </Link>
       </div>
-      <div className="banner-art" aria-hidden="true"><div className="trophy-frame"><Trophy size={145} strokeWidth={1.3} /></div></div>
+      <div className="banner-art" aria-hidden="true"><div className="brand-frame"><BrandMark /></div></div>
     </section>
     {loading ? <p role="status">Carregando campeonatos…</p> : error ? <p role="alert">{error}</p> : <>
       <section className="stats-grid" aria-label="Resumo">

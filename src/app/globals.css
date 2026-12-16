@@ -105,17 +105,24 @@ svg {
 .topbar-navigation {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 8px;
 }
 
 .topbar-navigation a {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  transition: color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.15s, background-color 0.15s;
 }
 
-.topbar-navigation a:hover {
+.topbar-navigation a:is(:hover, :focus-visible) {
+  background: var(--bg);
   color: var(--highlight);
 }
 
@@ -139,6 +146,12 @@ svg {
 
 .theme-toggle:hover {
   color: var(--highlight);
+}
+
+.profile-button span {
+  max-width: 18vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .profile-button {
@@ -355,10 +368,11 @@ svg {
   flex-shrink: 0;
 }
 
-.trophy-frame {
+.brand-frame {
   width: 205px;
   height: 205px;
-  background: #c2410c;
+  background: #171717;
+  color: #fff;
   border: 2px solid #171717;
   border-radius: 10px;
   transform: rotate(-9deg);
@@ -366,7 +380,9 @@ svg {
   place-items: center;
 }
 
-.trophy-frame svg {
+.brand-frame svg {
+  width: 75%;
+  height: auto;
   transform: rotate(9deg);
 }
 
@@ -725,20 +741,24 @@ svg {
   }
 
   .topbar-navigation {
-    gap: 18px;
+    gap: 4px;
+  }
+
+  .topbar-navigation a {
+    padding-inline: 10px;
+  }
+
+  .profile-button span {
+    max-width: 13vw;
   }
 
   .banner-art {
     padding: 10px;
   }
 
-  .trophy-frame {
+  .brand-frame {
     width: 170px;
     height: 170px;
-  }
-
-  .trophy-frame svg {
-    width: 110px;
   }
 }
 
@@ -776,8 +796,9 @@ svg {
     grid-template-columns: 1fr;
   }
 
-  .banner-art {
-    display: none;
+  .brand-frame {
+    width: 96px;
+    height: 96px;
   }
 
   .competition-banner {
@@ -832,6 +853,20 @@ svg {
     padding: 18px 12px;
   }
 
+  .banner-art {
+    position: absolute;
+    right: 24px;
+    bottom: 23px;
+    padding: 0;
+  }
+
+  .brand-frame {
+    width: clamp(42px, 13vw, 54px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 6px;
+  }
+
   .competition-banner {
     min-height: 220px;
     padding: 23px;
@@ -865,6 +900,13 @@ svg {
 
   .footer {
     padding: 18px;
+  }
+}
+
+@media (max-width: 350px) {
+  .banner-button {
+    padding-inline: 10px;
+    gap: 6px;
   }
 }
 
