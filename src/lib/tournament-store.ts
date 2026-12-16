@@ -100,7 +100,7 @@ export function createCollection(owner?: string) {
   }
 
   return {
-    snapshot: () => state, subscribe, connect,
+    snapshot: () => state, subscribe, connect, refresh,
     saveTournament: (next: Tournament, expected?: Tournament) => persist(next, expected),
     deleteTournament: (expected: Tournament) => persist(null, expected),
     restoreBackup, importTournaments, synced: Boolean(owner)
@@ -113,6 +113,6 @@ export function useTournamentCollection() {
   const collection = useContext(CollectionContext);
   if (!collection) throw new Error('Coleção indisponível.');
   const snapshot = useSyncExternalStore(collection.subscribe, collection.snapshot, () => initial);
-  const { saveTournament, deleteTournament, restoreBackup, importTournaments, synced } = collection;
-  return { ...snapshot, saveTournament, deleteTournament, restoreBackup, importTournaments, synced };
+  const { saveTournament, deleteTournament, restoreBackup, importTournaments, synced, refresh } = collection;
+  return { ...snapshot, saveTournament, deleteTournament, restoreBackup, importTournaments, synced, refresh };
 }

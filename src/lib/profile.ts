@@ -1,5 +1,6 @@
 'use client';
 
+import { useAccountProfile } from '@/components/ProfileProvider';
 import { useAccount } from '@/components/AccountProvider';
 import { useSyncExternalStore } from 'react';
 
@@ -19,9 +20,10 @@ function read() {
 
 export function useProfile() {
   const { user } = useAccount();
+  const { profile } = useAccountProfile();
   const localName = useSyncExternalStore(subscribe, read, () => '');
   if (!user) return localName;
-  const name = user.user_metadata.display_name ?? user.user_metadata.full_name;
+  const name = profile?.nome ?? user.user_metadata.display_name ?? user.user_metadata.full_name;
   return typeof name === 'string' && name.trim() ? name.trim() : user.email?.split('@')[0] ?? 'Organizador';
 }
 

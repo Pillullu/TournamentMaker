@@ -21,7 +21,8 @@ O segundo comando cria o arquivo de configuração. Se já tiver um `.env.local`
 2. Escolha a organização, dê o nome **TournamentMaker**, gere e guarde a senha do banco, selecione uma região próxima e clique em **Create new project**.
 3. No VS Code, abra `supabase/01-tournamentmaker.sql`. Selecione tudo com **Ctrl+A** e copie.
 4. No painel do projeto, abra **SQL Editor → New query**, cole o conteúdo e clique em **Run**. O script cria a tabela, as permissões e a função que atualiza a revisão. Pode ser executado novamente.
-5. Verifique **Table Editor → public → tm_campeonatos**. A tabela começa vazia. Os usuários aparecem em **Authentication → Users**.
+5. Em uma nova consulta, execute também `supabase/02-perfis-convites.sql` uma única vez para instalar os perfis e as inscrições.
+6. Verifique **Table Editor → public → tm_campeonatos**. A tabela começa vazia. Os usuários aparecem em **Authentication → Users**.
 
 ## 3. Configurar a autenticação
 
@@ -145,3 +146,12 @@ Em MD3, MD5 e MD7, registre um jogo por vez. A série termina com 2, 3 ou 4 vit�
 Para conferir o projeto no terminal, rode `npm.cmd test`, `npm.cmd run lint` e `npm.cmd run build`.
 
 Documentação do Supabase sobre [chaves de API](https://supabase.com/docs/guides/getting-started/api-keys), [acesso por senha](https://supabase.com/docs/guides/auth/passwords), [URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls) e [segurança por linha](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+
+## Perfis e convites
+
+- No cadastro com confirmação de e-mail, a foto fica pendente por até 24 horas no navegador de origem. Entre nele para sincronizá-la. A opção **Minha conta → Editar perfil** permite trocar o nome e a foto a qualquer momento.
+- Quem cria um torneio com a conta conectada pode copiar o código na tela do campeonato. Torneios locais podem ser importados em **Minha conta**. O backup não leva o código nem os vínculos com outras contas.
+- Em **Geral → Entrar por código**, confira o torneio e confirme a inscrição. A ficha individual vem preenchida com o perfil. A ficha de equipe aceita escudo e elenco. Os dados são copiados para o torneio no momento da inscrição.
+- Os inscritos podem acompanhar o campeonato em **Participações**. Só o organizador altera a lista e registra placares. A remoção da ficha revoga o acesso. As inscrições encerram ao iniciar ou atingir 32 vagas.
+- Para verificar as permissões em um ambiente de teste com o esquema instalado, execute `tests/convites.sql`. Ele usa contas temporárias dentro de uma transação com rollback.

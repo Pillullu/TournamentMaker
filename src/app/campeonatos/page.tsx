@@ -1,4 +1,5 @@
 'use client';
+import { JoinedTournaments } from '@/components/Invitations';
 import Link from 'next/link';
 import { useTournamentCollection } from '@/lib/tournament-store';
 import { formatNames, statuses } from '@/types/tournament';
@@ -9,7 +10,8 @@ export default function Tournaments() {
     <main className="dashboard competition-page">
       <div className="page-heading">
         <div><h1>Meus campeonatos</h1><p>{synced ? 'Competições da sua conta.' : 'Competições salvas neste navegador.'}</p></div>
-        <Link className="tm-primary" href="/campeonatos/criar">Criar campeonato</Link>
+        <div className="tm-inline"><Link className="tm-secondary" href="/participacoes">Entrar por código</Link>
+        <Link className="tm-primary" href="/campeonatos/criar">Criar campeonato</Link></div>
       </div>
       <section className="panel tm-section" aria-label="Campeonatos salvos" aria-busy={loading}>
         {loading && <p role="status">Carregando campeonatos…</p>}
@@ -22,6 +24,7 @@ export default function Tournaments() {
           </Link>
         ))}
       </section>
+      <JoinedTournaments />
     </main>
   );
 }

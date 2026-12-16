@@ -126,7 +126,7 @@ export default function CreateTournament({ initial }: { initial: Format }) {
         {(error || dbError) && <p role="alert" className="tm-error">{error || dbError}</p>}
         {createdLink ? <p role="status">Campeonato criado. <Link href={createdLink}>Adicionar participantes</Link></p> :
           <button className="tm-primary" type="submit" disabled={saving || loading || !!dbError}>{saving ? 'Salvando…' : 'Criar campeonato'}</button>}
-        <p className="tm-muted">{synced ? 'O campeonato será salvo na sua conta.' : 'Como visitante, você salva neste navegador.'}</p>
+        <p className="tm-muted">{synced ? 'Você receberá um código para convidar os participantes.' : <>Como visitante, você salva neste navegador. <Link href="/conta" className="text-action">Entre para convidar por código.</Link></>}</p>
       </form>
     </main>
   );

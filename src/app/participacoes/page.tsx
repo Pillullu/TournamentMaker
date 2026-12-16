@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { JoinTournament, JoinedTournaments } from '@/components/Invitations';
 import Link from 'next/link';
 import { useTournamentCollection } from '@/lib/tournament-store';
 import ParticipantImage from '@/components/ParticipantImage';
@@ -15,9 +16,12 @@ export default function ParticipantsPage() {
   ).map(p => ({ t, p })));
   return <main className="dashboard competition-page">
     <div className="page-heading"><div>
-      <h1>Participações</h1><p>Cada inscrição em um campeonato conta como uma participação.</p>
+      <h1>Participações</h1><p>Entre com o código enviado pelo organizador ou acompanhe suas inscrições.</p>
     </div></div>
+    <JoinTournament />
+    <JoinedTournaments />
     <section className="panel tm-section">
+      <h2>Participantes dos meus campeonatos</h2>
       <label>Buscar participante ou campeonato
         <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Equipe, jogador ou campeonato" />
       </label>

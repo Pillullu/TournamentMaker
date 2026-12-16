@@ -187,3 +187,7 @@
 @media (prefers-reduced-motion: reduce) {
   .account button, .account a { transition: none; }
 }
+
+.account .photo-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.account .photo-controls input[hidden] { display: none; }
+.account-extra > .auth-form { margin-top: 16px; }

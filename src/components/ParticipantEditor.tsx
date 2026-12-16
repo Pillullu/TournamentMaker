@@ -1,41 +1,36 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { ImagePlus, Plus } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Plus } from 'lucide-react';
 import { newId } from '@/lib/tournament-store';
-import { resizePhoto } from '@/lib/photo';
+import PhotoPicker from './PhotoPicker';
 import type { Participant, Tournament } from '@/types/tournament';
-import ParticipantImage from './ParticipantImage';
 
 type Props = {
   t: Tournament;
   person?: Participant;
   onSave: (next: Tournament) => Promise<void>;
   onClose?: () => void;
+  initial?: never;
+  onJoin?: never;
+} | {
+  t: Pick<Tournament, 'kind' | 'status' | 'participants'>;
+  initial: Omit<Participant, 'id'>;
+  onJoin: (person: Participant) => Promise<void>;
+  person?: never;
+  onSave?: never;
+  onClose?: never;
 };
 
-export default function ParticipantEditor({ t, person, onSave, onClose }: Props) {
+export default function ParticipantEditor({ t, person, onSave, onClose, onJoin, initial }: Props) {
   const team = t.kind === 'team';
-  const label = team ? 'escudo' : 'foto';
-  const [name, setName] = useState(person?.name ?? '');
-  const [players, setPlayers] = useState(person?.players?.join('\n') ?? '');
-  const [crest, setCrest] = useState(person?.crest);
+  const [name, setName] = useState(person?.name ?? initial?.name ?? '');
+  const [players, setPlayers] = useState((person ?? initial)?.players?.join('\n') ?? '');
+  const [crest, setCrest] = useState((person ?? initial)?.crest);
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   const disabled = reading || saving;
-
-  async function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    event.currentTarget.value = '';
-    setReading(true);
-    setError('');
-    try { setCrest(await resizePhoto(file, team)); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Imagem inválida.'); }
-    finally { setReading(false); }
-  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -53,6 +48,7 @@ export default function ParticipantEditor({ t, person, onSave, onClose }: Props)
     setError('');
     try {
       const participants = person ? t.participants.map(p => p.id === person.id ? next : p) : [...t.participants, next];
+      if (onJoin) return await onJoin(next);
       await onSave({ ...t, participants });
       if (onClose) onClose();
       else { setName(''); setCrest(undefined); setPlayers(''); }
@@ -61,16 +57,8 @@ export default function ParticipantEditor({ t, person, onSave, onClose }: Props)
   }
 
   return <form className="participant-editor" onSubmit={submit}>
-    <div className="photo-controls">
-      <ParticipantImage person={{ name: name || 'participante', crest }} kind={t.kind} size={78} />
-      <input hidden type="file" ref={input} accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
-        onChange={choose} aria-label={team ? 'Escudo da equipe' : 'Foto do jogador'} disabled={disabled} />
-      <button className="tm-secondary" type="button" onClick={() => input.current?.click()} disabled={disabled}>
-        <ImagePlus size={16}/>{reading ? 'Abrindo…' : (crest ? 'Trocar ' : 'Adicionar ') + label}
-      </button>
-      {crest && <button className="text-action" type="button" disabled={disabled}
-        onClick={() => { setCrest(undefined); setError(''); }}>Remover {label}</button>}
-    </div>
+    <PhotoPicker name={name} team={team} crest={crest} disabled={disabled} reading={reading}
+      setReading={setReading} setError={setError} setCrest={setCrest} />
     <div className="participant-fields">
       <label>{team ? 'Nome da equipe' : 'Nome do jogador'}
         <input placeholder={team ? 'Nome da equipe' : 'Nome do jogador'} value={name} required maxLength={80}
@@ -82,7 +70,7 @@ export default function ParticipantEditor({ t, person, onSave, onClose }: Props)
       </label>}
       <div className="tm-inline">
         <button type="submit" className="tm-primary" disabled={disabled}>
-          {!person && <Plus size={16}/>}{saving ? 'Salvando…' : person ? 'Salvar alterações' : 'Adicionar'}
+          {!person && <Plus size={16}/>}{saving ? 'Salvando…' : onJoin ? 'Confirmar inscrição' : person ? 'Salvar alterações' : 'Adicionar'}
         </button>
         {onClose && <button type="button" className="tm-secondary" onClick={onClose} disabled={disabled}>Cancelar</button>}
         <small className="tm-muted">Imagem opcional · até 10 MB</small>

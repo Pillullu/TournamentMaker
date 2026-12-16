@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import ProfileProvider from './ProfileProvider';
 import type { User } from '@supabase/supabase-js';
 import { socialError } from '@/lib/social-auth';
 import { configurationIssue, supabase } from '@/lib/supabase';
@@ -80,6 +81,6 @@ export default function AccountProvider({ children }: { children: ReactNode }) {
   if (!ready) return <main className="dashboard" role="status">Abrindo TournamentMaker…</main>;
   return <AccountContext.Provider key={user?.id ?? 'visitor'}
     value={{ user, issue, recovery, callbackError, finishRecovery: () => setRecovery(false) }}>
-    <CollectionContext.Provider value={collection}>{children}</CollectionContext.Provider>
+    <CollectionContext.Provider value={collection}><ProfileProvider id={user?.id}>{children}</ProfileProvider></CollectionContext.Provider>
   </AccountContext.Provider>;
 }

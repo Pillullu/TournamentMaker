@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { discordIdentity } from '@/lib/social-auth';
-import { ArrowRight, Check, ChevronRight, CircleCheck, CloudUpload, LogOut, Mail, Pencil, Trophy, UserRound, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, CircleCheck, CloudUpload, LogOut, Mail, Pencil, Trophy, X } from 'lucide-react';
+import { useAccountProfile } from '@/components/ProfileProvider';
+import ParticipantImage from '@/components/ParticipantImage';
+import PhotoPicker from '@/components/PhotoPicker';
 import DiscordLogo from '@/components/DiscordLogo';
 import DeleteAccount from '@/components/DeleteAccount';
 import { useProfile, saveProfile } from '@/lib/profile';
@@ -100,8 +103,7 @@ function DiscordConnection() {
   </>;
 }
 
-function NameEditor({ close }: { close: () => void }) {
-  const { user } = useAccount();
+function GuestNameEditor({ close }: { close: () => void }) {
   const profile = useProfile();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,16 +112,12 @@ function NameEditor({ close }: { close: () => void }) {
     event.preventDefault();
     if (busy) return;
     const name = String(new FormData(event.currentTarget).get('name') ?? '').trim();
-    if (user && !name) return setError('Preencha o nome de exibição.');
     setBusy(true);
     try {
-      if (user) {
-        const { error } = await supabase().auth.updateUser({ data: { display_name: name } });
-        if (error) throw error;
-      } else saveProfile(name);
+      saveProfile(name);
       close();
-    } catch (failure) {
-      setError(user ? authMessage(failure) : 'Falha ao salvar no navegador.');
+    } catch {
+      setError('Falha ao salvar no navegador.');
       setBusy(false);
     }
   }
@@ -127,7 +125,7 @@ function NameEditor({ close }: { close: () => void }) {
     onKeyDown={e => { if (!busy && e.key === 'Escape') close(); }}>
     <label htmlFor="profile-name">Nome de exibição</label>
     <div className="name-controls">
-      <input id="profile-name" autoFocus name="name" defaultValue={profile} maxLength={48} required={!!user}
+      <input id="profile-name" autoFocus name="name" defaultValue={profile} maxLength={48}
         autoComplete="nickname" placeholder="Seu nome ou apelido" disabled={busy} />
       <button type="submit" className="icon-action save-name" title="Salvar perfil" aria-label="Salvar perfil" disabled={busy}><Check size={18}/></button>
       <button type="button" className="icon-action" title="Cancelar" aria-label="Cancelar" disabled={busy} onClick={close}><X size={18}/></button>
@@ -136,7 +134,82 @@ function NameEditor({ close }: { close: () => void }) {
   </form>;
 }
 
+function ProfileEditor({ close }: { close: (message?: string) => void }) {
+  const name = useProfile();
+  const { profile, save } = useAccountProfile();
+  const [crest, setCrest] = useState(profile?.foto ?? undefined);
+  const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const disabled = reading || saving;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled) return;
+    const nome = String(new FormData(event.currentTarget).get('name') ?? '').trim();
+    if (!nome) return setError('Informe seu nome ou apelido.');
+    setSaving(true);
+    try {
+      await save({ nome, foto: crest ?? null });
+      close('Perfil atualizado.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao salvar o perfil.');
+      setSaving(false);
+    }
+  }
+  return <form className="auth-form" onSubmit={submit} onKeyDown={e => { if (!disabled && e.key === 'Escape') close(); }}>
+    <PhotoPicker profile name={name} crest={crest} setCrest={setCrest} disabled={disabled}
+      reading={reading} setReading={setReading} setError={setError} />
+    <label>Nome de usuário<input autoFocus required name="name" maxLength={48} defaultValue={name} autoComplete="nickname" disabled={disabled} /></label>
+    {error && <p role="alert" className="tm-error">{error}</p>}
+    <div className="tm-inline">
+      <button className="tm-primary" disabled={disabled}>{saving ? 'Salvando…' : 'Salvar perfil'}</button>
+      <button type="button" className="tm-secondary" disabled={disabled} onClick={() => close()}>Cancelar</button>
+    </div>
+  </form>;
+}
+
+function Credentials({ email }: { email: string }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const address = String(data.get('email')).trim();
+    const password = String(data.get('password'));
+    const changed = address !== email;
+    setError('');
+    setMessage('');
+    if (password !== data.get('confirm')) return setError('As senhas precisam ser iguais.');
+    if (!changed && !password) return setError('Informe um novo e-mail ou uma nova senha.');
+    setBusy(true);
+    try {
+      const { error } = await supabase().auth.updateUser({
+        ...(changed && { email: address }), ...(password && { password })
+      }, { emailRedirectTo: window.location.origin + '/conta' });
+      if (error) throw error;
+      form.reset();
+      setMessage([password && 'Senha atualizada.', changed && 'Confira os e-mails de confirmação para concluir a troca.'].filter(Boolean).join(' '));
+    } catch (e) { setError(authMessage(e)); }
+    finally { setBusy(false); }
+  }
+  return <details className="account-extra">
+    <summary><Mail size={18} />Alterar e-mail ou senha<ChevronRight size={16} /></summary>
+    <form className="auth-form" onSubmit={submit}>
+      <label>E-mail<input required type="email" autoComplete="email" name="email" defaultValue={email} /></label>
+      <label>Nova senha<input type="password" name="password" autoComplete="new-password" minLength={8} placeholder="Deixe em branco para manter" /></label>
+      <label>Confirmar nova senha<input type="password" name="confirm" autoComplete="new-password" minLength={8} /></label>
+      {error && <p role="alert" className="tm-error">{error}</p>}
+      {message && <p role="status">{message}</p>}
+      <button className="tm-primary" disabled={busy}>{busy ? 'Salvando…' : 'Salvar alterações'}</button>
+    </form>
+  </details>;
+}
+
 function AccountCard() {
+  const account = useAccountProfile();
   const { user } = useAccount();
   const profile = useProfile();
   const { tournaments, loading, error } = useTournamentCollection();
@@ -159,15 +232,17 @@ function AccountCard() {
   return <section className="account-card organizer-card">
     <h2>Minha conta</h2>
     <div className="profile-info">
-      <div className="profile-row">
-        <UserRound aria-hidden="true" />
-        {editing ? <NameEditor close={() => setEditing(false)} /> : <>
+      {editing ? <ProfileEditor close={msg => { setEditing(false); setMessage(msg ?? ''); }} /> :
+        <div className="profile-row">
+          <ParticipantImage kind="individual" size={66} person={{ name: profile, crest: account.profile?.foto ?? undefined }} />
           <div><span>Nome de usuário</span><strong>{profile}</strong></div>
-          <button type="button" className="icon-action" aria-label="Editar nome" title="Editar nome" onClick={() => setEditing(true)}>
+          <button type="button" className="icon-action" disabled={account.loading || !!account.error}
+            aria-label="Editar perfil" title="Editar perfil" onClick={() => { setEditing(true); setMessage(''); }}>
             <Pencil size={17} />
           </button>
-        </>}
-      </div>
+        </div>}
+      {account.error && <p role="alert" className="tm-error">{account.error}</p>}
+      {message && <p role="status">{message}</p>}
       <div className="profile-row">
         <Mail aria-hidden="true" />
         <div><span>E-mail</span><strong>{user.email || 'Não informado'}</strong></div>
@@ -188,7 +263,6 @@ function AccountCard() {
       </button>
       <DeleteAccount />
     </div>
-    {message && <p role="alert" className="tm-error">{message}</p>}
   </section>;
 }
 
@@ -204,7 +278,7 @@ function GuestAccess() {
     </div>
     {editing && <div className="account-card account-stack">
       <p className="tm-muted">Seu perfil de visitante e seus campeonatos ficam neste navegador.</p>
-      <NameEditor close={() => setEditing(false)} />
+      <GuestNameEditor close={() => setEditing(false)} />
     </div>}
   </div>;
 }
@@ -216,6 +290,7 @@ export default function AccountPage() {
     {callbackError && <p className="tm-error" role="alert">{callbackError}</p>}
     {recovery && user ? <AccountForms reset /> : user ? <>
       <AccountCard />
+      <Credentials email={user.email ?? ''} />
       <ImportLocal />
     </> : <>
       {issue ? <p className="account-card" role="status">{issue}</p> : <AccountForms />}

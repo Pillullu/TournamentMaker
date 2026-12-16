@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { CircleUserRound } from 'lucide-react';
+import { useAccountProfile } from './ProfileProvider';
+import ParticipantImage from './ParticipantImage';
 import BrandMark from './BrandMark';
 import ThemeToggle from './ThemeToggle';
 import { useProfile } from '@/lib/profile';
 
 export default function Header() {
   const name = useProfile();
+  const { profile } = useAccountProfile();
   return (
     <header className="topbar">
       <Link href="/" className="logo">
@@ -22,7 +25,7 @@ export default function Header() {
       <div className="topbar-actions">
         <ThemeToggle />
         <Link className="profile-button" href="/conta" aria-label="Minha conta" title={name || 'Minha conta'}>
-          <CircleUserRound size={24} />
+          {profile?.foto ? <ParticipantImage person={{ name, crest: profile.foto }} kind="individual" size={34} /> : <CircleUserRound size={24} />}
           <span>{name || 'Minha conta'}</span>
         </Link>
       </div>

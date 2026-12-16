@@ -57,3 +57,12 @@
   .competition-page .tm-section { padding: 14px; }
   .tm-list-item, .competition-page .page-heading { flex-wrap: wrap; }
 }
+
+.competition-page .invite-panel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.invite-panel p { margin-top: 5px; }
+.invite-panel code { color: var(--highlight); font: bold 1.22rem monospace; letter-spacing: .08em; user-select: all; }
+#entrar input[aria-label="Código de convite"] { max-width: 22rem; font-variant-numeric: tabular-nums; letter-spacing: .06em; }
+.banner-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.banner-actions .banner-button { margin: 0; justify-content: center; }
+.banner-actions .join-button { color: #171717; background: transparent; box-shadow: inset 0 0 0 1.5px #171717; }
+@media (max-width: 540px) { .banner-actions .banner-button { flex: 1 0 100%; } }

@@ -169,7 +169,7 @@
 .text-action:hover { text-decoration: underline; }
 .page-heading, .panel, .competition-page { overflow-wrap: anywhere; }
 .page-heading > div { min-width: 0; }
-.profile-button span { overflow: hidden; text-overflow: ellipsis; max-width: 12vw; }
+.profile-button span:not(.participant-image) { overflow: hidden; text-overflow: ellipsis; max-width: 12vw; }
 .empty-copy { padding: 22px 20px; color: var(--muted); }
 .rank-filter { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 20px 0; }
 .rank-filter select {
@@ -178,7 +178,7 @@
 }
 .collection-filter { display: grid; gap: 6px; max-width: 100%; min-width: 0; width: 300px; }
 .tournament-icon, .panel-heading .text-action { flex-shrink: 0; }
-.tournament-card:hover, .result-card:hover, .format-card:hover, .local-label:hover { border-color: var(--highlight); }
+.tournament-card:hover, .result-card:hover, .format-card:hover { border-color: var(--highlight); }
 .profile-button:hover { color: var(--highlight); }
 .tm-section .tm-choice { overflow-wrap: normal; }
 @media (max-width: 780px) {

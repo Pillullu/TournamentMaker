@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, ArrowRight, LockKeyhole, Mail, UserRound, LogIn, UserPlus, ArrowLeft } from 'lucide-react';
+import PhotoPicker from './PhotoPicker';
+import { stagePhoto } from './ProfileProvider';
 import DiscordLogo from './DiscordLogo';
 import { socialError } from '@/lib/social-auth';
 import { checkDiscordLogin, googleEnabled, supabase } from '@/lib/supabase';
@@ -63,18 +65,21 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [crest, setCrest] = useState<string>();
+  const [reading, setReading] = useState(false);
   const signup = mode === 'signup';
   const forgot = mode === 'forgot';
 
   function changeMode(next: Mode) {
     setError('');
     setMessage('');
+    setCrest(undefined);
     setMode(next);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || reading) return;
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email') ?? '').trim();
     const name = String(form.get('name') ?? '').trim();
@@ -93,8 +98,18 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
         } });
         if (result.error) throw result.error;
         if (!result.data.session) {
+          let tip = '';
+          if (crest && result.data.user) {
+            try {
+              stagePhoto(result.data.user.id, crest);
+              tip = ' Entre neste navegador em até 24 horas para salvar a foto.';
+            } catch { tip = ' Adicione sua foto em Editar perfil após entrar.'; }
+          }
           changeMode('login');
-          setMessage('Confira seu e-mail para confirmar o cadastro. Se já tem conta, use sua senha para entrar.');
+          setMessage('Confira seu e-mail para confirmar o cadastro. Se já tem conta, use sua senha para entrar.' + tip);
+        } else if (crest) {
+          const { error } = await supabase().from('tm_perfis').upsert({ usuario: result.data.session.user.id, nome: name, foto: crest });
+          if (!error) window.location.reload();
         }
       } else if (forgot) {
         const result = await auth.resetPasswordForEmail(email, { redirectTo });
@@ -113,7 +128,7 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
   }
 
   async function socialLogin(provider: 'discord' | 'google') {
-    if (busy) return;
+    if (busy || reading) return;
     setBusy(true);
     setError('');
     setMessage('');
@@ -134,16 +149,18 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
     {forgot || reset
       ? <h2>{reset ? 'Escolha uma nova senha' : 'Recuperar senha'}</h2>
       : <div className="auth-switch" role="group" aria-label="Acesso à conta">
-        <button type="button" aria-pressed={!signup} disabled={busy} onClick={() => changeMode('login')}>
+        <button type="button" aria-pressed={!signup} disabled={busy || reading} onClick={() => changeMode('login')}>
           <LogIn size={18} aria-hidden="true" />Entrar
         </button>
-        <button type="button" aria-pressed={signup} disabled={busy} onClick={() => changeMode('signup')}>
+        <button type="button" aria-pressed={signup} disabled={busy || reading} onClick={() => changeMode('signup')}>
           <UserPlus size={18} aria-hidden="true" />Cadastrar
         </button>
       </div>}
     <form key={mode} className="auth-form" onSubmit={submit}>
-      <fieldset className="auth-form" disabled={busy}>
+      <fieldset className="auth-form" disabled={busy || reading}>
         {forgot && <p className="tm-muted">Informe o e-mail da sua conta para receber o link de recuperação.</p>}
+        {signup && <PhotoPicker profile name="perfil" crest={crest} disabled={busy || reading}
+          reading={reading} setReading={setReading} setCrest={setCrest} setError={setError} />}
         {signup && <label>Nome de usuário
           <span className="input-wrap">
             <UserRound size={18} aria-hidden="true" />
@@ -161,19 +178,19 @@ export default function AccountForms({ reset = false }: { reset?: boolean }) {
       </fieldset>
       {error && <p role="alert" className="tm-error">{error}</p>}
       {message && <p role="status">{message}</p>}
-      <button type="submit" className="tm-primary" disabled={busy}>
+      <button type="submit" className="tm-primary" disabled={busy || reading}>
         {busy ? 'Aguarde…' : labels[mode]} <ArrowRight size={18} aria-hidden="true" />
       </button>
     </form>
-    {forgot && <button className="auth-link" disabled={busy} onClick={() => changeMode('login')}>
+    {forgot && <button className="auth-link" disabled={busy || reading} onClick={() => changeMode('login')}>
       <ArrowLeft size={16} aria-hidden="true" />Voltar para o login
     </button>}
     {!forgot && !reset && <>
       <div className="auth-divider">ou</div>
-      <button type="button" disabled={busy} className="tm-secondary discord-button" onClick={() => socialLogin('discord')}>
+      <button type="button" disabled={busy || reading} className="tm-secondary discord-button" onClick={() => socialLogin('discord')}>
         <DiscordLogo />{signup ? 'Cadastrar com Discord' : 'Entrar com Discord'}
       </button>
-      {googleEnabled && <button type="button" disabled={busy} className="tm-secondary" onClick={() => socialLogin('google')}>Entrar com Google</button>}
+      {googleEnabled && <button type="button" disabled={busy || reading} className="tm-secondary" onClick={() => socialLogin('google')}>Entrar com Google</button>}
       {signup && <p className="tm-muted social-tip">Já tem uma conta? Entre nela e escolha <strong>Vincular Discord</strong> para manter seus campeonatos.</p>}
     </>}
   </section>;

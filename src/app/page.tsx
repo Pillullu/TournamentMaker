@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   Trophy, UsersRound, Swords, ArrowRight, GitMerge, ListOrdered, Layers3,
-  ChevronRight, Plus, Target, HardDrive, Cloud, Smartphone, type LucideIcon,
+  ChevronRight, Plus, Target, Ticket, Smartphone, type LucideIcon,
 } from 'lucide-react';
 import { useTournamentCollection } from '@/lib/tournament-store';
 import { useProfile } from '@/lib/profile';
@@ -70,7 +70,7 @@ function Ranking({ tournaments }: { tournaments: Tournament[] }) {
 }
 
 export default function Home() {
-  const { tournaments, loading, error, synced } = useTournamentCollection();
+  const { tournaments, loading, error } = useTournamentCollection();
   const organizer = useProfile();
   const results = recentResults(tournaments).slice(0, 3);
   return <main className="dashboard">
@@ -79,16 +79,18 @@ export default function Home() {
         <h1>Central de competições</h1>
         <p>{organizer ? 'Olá, ' + organizer + '! ' : ''}Crie, organize e acompanhe seus campeonatos.</p>
       </div>
-      <Link className="local-label" href="/configuracoes">{synced ? <><Cloud size={16} />Na minha conta</> : <><HardDrive size={16} />Neste navegador</>}</Link>
     </div>
     <section className="competition-banner">
       <div className="banner-content">
         <span className="banner-label">TournamentMaker</span>
         <h2>Sua competição.<br />Suas regras.</h2>
         <p>Organize as equipes, registre os placares e acompanhe a classificação até a final.</p>
-        <Link href="/campeonatos/criar" className="banner-button">
-          <Plus size={19} />Criar campeonato<ArrowRight size={18} />
-        </Link>
+        <div className="banner-actions">
+          <Link href="/campeonatos/criar" className="banner-button">
+            <Plus size={19} />Criar campeonato<ArrowRight size={18} />
+          </Link>
+          <Link href="/participacoes" className="banner-button join-button"><Ticket size={19} />Entrar por código</Link>
+        </div>
       </div>
       <div className="banner-art" aria-hidden="true"><div className="brand-frame"><BrandMark /></div></div>
     </section>
